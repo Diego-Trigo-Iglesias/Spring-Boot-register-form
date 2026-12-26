@@ -1,31 +1,36 @@
 package com.example.demo.model.dao;
 
-import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicLong;
+
+import org.springframework.stereotype.Repository;
 
 import com.example.demo.model.entity.UsersEntity;
 
+/** Usuarios en memoria, compartidos por todas las peticiones: se pierden al reiniciar. */
+@Repository
 public class UserDAO {
 
-    ArrayList<UsersEntity> usersList = new ArrayList<>();
+    private final List<UsersEntity> users = new CopyOnWriteArrayList<>();
+    private final AtomicLong nextCode = new AtomicLong(1);
 
     public void addUser(UsersEntity user) {
-        usersList.add(user);
+        user.setCode(nextCode.getAndIncrement());
+        users.add(user);
     }
 
-    public ArrayList<UsersEntity> getUsers() {
-        return usersList;
+    public List<UsersEntity> getUsers() {
+        return List.copyOf(users);
     }
 
-    // Método para filtrar usuarios por dirección
-    public ArrayList<UsersEntity> getUsersByDirection(String direction) {
-        ArrayList<UsersEntity> userByDirection = new ArrayList<>();
-
-        for (UsersEntity user : usersList) {
-            // Compara la dirección del usuario con la dirección proporcionada (ignorando mayúsculas/minúsculas)
-            if (user.getDirection().equalsIgnoreCase(direction)) {
-                userByDirection.add(user); // Agrega el usuario a la lista filtrada
-            }
+    /** Filtra por dirección exacta, sin distinguir mayúsculas de minúsculas. */
+    public List<UsersEntity> getUsersByDirection(String direction) {
+        if (direction == null) {
+            return List.of();
         }
-        return userByDirection;
+        return users.stream()
+                .filter(user -> direction.equalsIgnoreCase(user.getDirection()))
+                .toList();
     }
 }
