@@ -1,8 +1,28 @@
 package com.example.demo.model.entity;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+
 public class UsersEntity {
 	private long code;
-	private String name, lastName, direction, mail,tlf;
+
+	@NotBlank(message = "El nombre es obligatorio")
+	private String name;
+
+	@NotBlank(message = "El apellido es obligatorio")
+	private String lastName;
+
+	@NotBlank(message = "La dirección es obligatoria")
+	private String direction;
+
+	@NotBlank(message = "El correo es obligatorio")
+	@Email(message = "El correo no es válido")
+	private String mail;
+
+	@NotBlank(message = "El teléfono es obligatorio")
+	@Pattern(regexp = "|\\+?[0-9 ()-]{6,20}", message = "El teléfono no es válido")
+	private String tlf;
 	
 	public UsersEntity() {
 		super();
